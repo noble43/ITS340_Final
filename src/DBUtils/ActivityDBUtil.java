@@ -3,11 +3,19 @@ import java.sql.*;
 import javax.swing.table.DefaultTableModel;
 
 /**
- *
+ * ActivityDBUtil 
+ * Handles database operations related to the 
+ *  Activity Tolerance table including:
+ *   Retrieving, Inserting, Updating, and Deleting activity records
+ * ITS 340
  * @author jamesnoble
  */
 public class ActivityDBUtil {
 
+    // getActivityByPatient
+    // Retrieves all non-deleted activity tolerance records
+    //  for a specific patient
+    // Returns a DefaultTableModel for the JTable to display
     public static DefaultTableModel getActivityByPatient(Connection conn, int patientID) throws SQLException {
 
         String query
@@ -54,6 +62,11 @@ public class ActivityDBUtil {
         return model;
     }
 
+    // manageActivity
+    // Executes INSERT, UPDATE, or DELETE
+    //  operations using the ManageActivity stored procedure
+    // INSERT returns new ActivityToleranceID
+    // UPDATE/DELETE returns -1
     public static int manageActivity(
             Connection conn,
             String action,
@@ -100,7 +113,7 @@ public class ActivityDBUtil {
             stmt.setTime(5, atTime);
         }
 
-        // ACTIVITY (VARCHAR)
+        // ACTIVITY
         if (activity == null) {
             stmt.setNull(6, Types.VARCHAR);
         } else {

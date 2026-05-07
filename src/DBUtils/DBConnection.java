@@ -2,6 +2,13 @@ package DBUtils;
 import java.sql.Connection;
 import java.sql.DriverManager;
 
+/**
+ * DBConnection 
+ * Establishes a connection to the MySQL database
+ *  for the Cardiac Records application.
+ * ITS 340
+ * @author jamesnoble
+ */
 public class DBConnection {
 
     private static final String URL = "jdbc:mysql://localhost:3306/Cardiac_Records?useSSL=false&serverTimezone=UTC";

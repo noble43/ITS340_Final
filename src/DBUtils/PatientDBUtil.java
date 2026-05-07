@@ -4,11 +4,19 @@ import java.text.SimpleDateFormat;
 import javax.swing.table.DefaultTableModel;
 
 /**
- *
+ * PatientDBUtil 
+ * Handles database operations related to the //
+ *  Patient table including:
+ *   Inserting, Updating patients, Deleting, Retrieving, and 
+ *   Searching basic patient records
+ * ITS 340
  * @author jamesnoble
  */
 public class PatientDBUtil {
 
+    // managePatient
+    // Executes INSERT, UPDATE, or DELETE operations 
+    //  using the ManagePatient stored procedure
     public static void managePatient(Connection conn, String action,
             int patientID, String lastName,
             String firstName, Date dob) throws SQLException {
@@ -24,6 +32,9 @@ public class PatientDBUtil {
         stmt.execute();
     }
     
+    // getAllPatients
+    // Retrieves all non-deleted basic patient records
+    // Returns a DefaultTableModel for the JTable to display
     public static DefaultTableModel getAllPatients(Connection conn) throws SQLException {
 
         String query = "SELECT PatientID, PtLastName, PtFirstName, DOB FROM patienttable WHERE Deleted = FALSE";
@@ -54,8 +65,10 @@ public class PatientDBUtil {
         
         return model;
     }
-    
 
+    // searchPatients
+    // Searches patient records by last name
+    // RETURNS a DefaultTableModel for the JTable to display
     public static DefaultTableModel searchPatients(Connection conn, String lastName) throws SQLException {
 
         String query = "SELECT PatientID, PtLastName, PtFirstName, DOB FROM patienttable WHERE PtLastName LIKE ? AND Deleted = FALSE";

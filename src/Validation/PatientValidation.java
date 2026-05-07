@@ -3,9 +3,18 @@ import javax.swing.*;
 import java.sql.Date;
 
 /**
- *
+ * PatientValidation
+ * Performs validation checks for all patient form 
+ *  edit fields before database operations. 
+ * ITS 340
  * @author jamesnoble
  */
+
+// validatePatientForm
+// Validates patient form input fields:
+//  Last Name, First Name, and DOB
+// Returns true if validation successful
+// Returns false if validation failed
 public class PatientValidation {
 
     // Validation checks for editable fields in 'Patient Edit' panel
@@ -44,6 +53,7 @@ public class PatientValidation {
             return false;
         }
 
+        // All validation checks passed
         return true;
     }
 }

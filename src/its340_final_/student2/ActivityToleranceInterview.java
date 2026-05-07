@@ -6,20 +6,25 @@ import DBUtils.DBConnection;
 import DBUtils.Session;
 
 /**
- *
+ * ActivityToleranceInterview
+ * Conducts an Activity Tolerance interview using a binary tree structure.
+ * Records patient activity tolerance responses into the database.
+ * ITS 340
  * @author jamesnoble
  */
 public class ActivityToleranceInterview extends JFrame {
 
-    // ================= GUI =================
+    // GUI
     private JLabel lblQuestion;
     private JButton btnYes, btnNo, btnOK;
 
-    // ================= DB =================
+    // DB
     private Connection conn;
     private final int patientId = Session.currentPatientID;
 
-    // ================= TREE =================
+    // INNER NODE CLASS
+    // Represents each interview question node
+    //  within the binary tree structure
     private class Node {
 
         String question;
@@ -31,13 +36,19 @@ public class ActivityToleranceInterview extends JFrame {
 
         boolean isEnd;
 
+        // Node constructor
         Node(String q) {
             question = q;
         }
     }
 
+    // Root node of interview tree 
+    //  and current active node
     private Node root, current;
 
+    // CONSTRUCTOR
+    // Initializes database, interview tree,
+    //  GUI components, and starts interview
     public ActivityToleranceInterview() {
         initDB();
         buildTree();
@@ -45,7 +56,7 @@ public class ActivityToleranceInterview extends JFrame {
         startInterview();
     }
 
-    // ================= DB =================
+    // DATABASE initialization
     private void initDB() {
         try {
             conn = DBConnection.getConnection();
@@ -54,6 +65,9 @@ public class ActivityToleranceInterview extends JFrame {
         }
     }
 
+    // insertActivityRecord
+    // Inserts activity tolerance
+    //  response into database
     private void insertActivityRecord(String activity, Boolean decreased, Integer qty) {
 
         try {
@@ -91,9 +105,11 @@ public class ActivityToleranceInterview extends JFrame {
         }
     }
 
-    // ================= TREE =================
+    // TREE BUILD METHOD
+    // Creates interview binary tree structure
     private void buildTree() {
 
+        // QUESTION NODES
         Node q1 = new Node("Did you have more trouble with eating compared to yesterday?");
         q1.activity = "Eating";
 
@@ -109,10 +125,11 @@ public class ActivityToleranceInterview extends JFrame {
         Node q5 = new Node("Did you have more trouble climbing stairs?");
         q5.activity = "Climbing Stairs";
 
+        // ENDING NODE
         Node end = new Node("Interview Complete");
         end.isEnd = true;
 
-        // Q1 → YES ends, NO continues
+        // TREE STRUCTURE LINKS
         q1.yes = end;
         q1.no = q2;
 
@@ -125,6 +142,7 @@ public class ActivityToleranceInterview extends JFrame {
         q4.yes = end;
         q4.no = q5;
 
+        // STAIR CLIMBING QUESTIONS
         q5.yes = new Node("Were you able to climb 1–3 steps?");
         q5.no = end;
 
@@ -140,6 +158,7 @@ public class ActivityToleranceInterview extends JFrame {
         q8.activity = "Climb 7–10 steps";
         q8.activityQty = 10;  // 7–10 steps
 
+        // TREE LINKS FOR STAIR QUESTIONS
         q6.yes = q7;
         q6.no = end;
 
@@ -152,17 +171,20 @@ public class ActivityToleranceInterview extends JFrame {
         root = q1;
     }
 
-    // ================= GUI =================
+    // GUI initialization
     private void initGUI() {
 
+        // Window
         setTitle("Activity Tolerance Interview");
         setSize(550, 250);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout());
 
+        // Question label
         lblQuestion = new JLabel("", SwingConstants.CENTER);
         lblQuestion.setFont(new Font("Arial", Font.BOLD, 14));
 
+        // Answer buttons
         btnYes = new JButton("YES");
         btnNo = new JButton("NO");
         btnOK = new JButton("OK");
@@ -177,6 +199,7 @@ public class ActivityToleranceInterview extends JFrame {
         add(lblQuestion, BorderLayout.CENTER);
         add(panel, BorderLayout.SOUTH);
 
+        // BUTTON EVENTS
         btnYes.addActionListener(e -> handleAnswer(true));
         btnNo.addActionListener(e -> handleAnswer(false));
         btnOK.addActionListener(e -> finishInterview());
@@ -202,6 +225,8 @@ public class ActivityToleranceInterview extends JFrame {
         showNode();
     }
 
+    // showNode
+    // Displays current interview question
     private void showNode() {
 
         if (current == null) {
@@ -217,11 +242,13 @@ public class ActivityToleranceInterview extends JFrame {
         btnOK.setEnabled(end);
     }
 
+    // finishInterview
+    // Saves final data and closes form
     private void finishInterview() {
         dispose();
     }
 
-    // ================= MAIN =================
+    // Main method launches application
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             new ActivityToleranceInterview().setVisible(true);

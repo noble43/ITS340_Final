@@ -8,7 +8,11 @@ import java.sql.*;
 import java.awt.*;
 
 /**
- *
+ * ShortnessOfBreath
+ * Allows the user to view, add, edit, and delete
+ * Shortness of Breath (SOB) records for a selected patient
+ * Includes navigation to other forms
+ * ITS 340
  * @author jamesnoble
  */
 public class ShortnessOfBreath extends javax.swing.JFrame {
@@ -16,7 +20,7 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ShortnessOfBreath.class.getName());
 
     /**
-     * Creates new form PatientSelection
+     * Creates new form ShortnessOfBreath
      */
     public ShortnessOfBreath() {
         initComponents();
@@ -279,7 +283,7 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    
+    // Form opens, populates table from database, and sets view mode
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         setEditMode(false);
         try (Connection conn = DBConnection.getConnection()) {
@@ -292,6 +296,7 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_formWindowOpened
 
+    // When a table row is clicked, populate the edit fields with selected record data
     private void tblSOBMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblSOBMouseClicked
         if (!editing){
             int row = tblSOB.getSelectedRow();
@@ -300,7 +305,7 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
                 return;
             }
   
-            // Optional name fields (adjust column indexes if needed)
+            // Retrieve selected row values
             String Date = tblSOB.getValueAt(row, 1).toString();
             String Time = tblSOB.getValueAt(row, 2).toString();
             boolean SOB = (boolean) tblSOB.getValueAt(row, 3);
@@ -323,6 +328,8 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_tblSOBMouseClicked
 
+    // Safely converts different object types into boolean values
+    // IN CASE of null values passing through
     private boolean safeBool(Object obj) {
 
         if (obj == null) {
@@ -345,11 +352,14 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         return val.equals("true") || val.equals("1");
     }
     
+    // Edit button initializes edit mode and the flags for updating data
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
         setEditMode(true);
         setUpdateMode(true);
     }//GEN-LAST:event_btnEditActionPerformed
 
+    // Delete button asks user for confirmation before setting the deleted 
+    //  boolean to true and refreshes the table
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
         try {
             int row = tblSOB.getSelectedRow();
@@ -388,6 +398,8 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnDeleteActionPerformed
 
+    // New button asks user for confirmation before
+    //  initializing edit mode and flags for inserting data
     private void btnNewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNewActionPerformed
         try {
             int confirm = JOptionPane.showConfirmDialog(
@@ -443,6 +455,7 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnNewActionPerformed
 
+    // Cancels edit mode, sets flags back to false, and clears fields
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
         setUpdateMode(false);
         
@@ -456,6 +469,8 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         setEditMode(false);
     }//GEN-LAST:event_btnCancelActionPerformed
 
+    // Save button checks for data validation, and then checks for either the
+    //  inserting or updating flag before continuing with the correct stored procedure
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
         if (!SOBValidation.validateSOBForm(txtEditSeverity, txtEditDate)) {
             return; // STOP if invalid
@@ -520,6 +535,7 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         setEditMode(false);
     }//GEN-LAST:event_btnSaveActionPerformed
 
+    // Activity button to navigate to Activity Tolerance form using globally stored PID
     private void btnActivityActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActivityActionPerformed
         // Open new Activity Tolerance form
         ActivityTolerance actForm = new ActivityTolerance();
@@ -529,6 +545,7 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         this.dispose();
     }//GEN-LAST:event_btnActivityActionPerformed
 
+    // Patient Selection button to navigate to Patient Selection form
     private void btnPatientSelectionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPatientSelectionActionPerformed
         // Open new Patient Selection form
         PatientSelection patientSelectionForm = new PatientSelection();
@@ -546,11 +563,14 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_btnDemographicsActionPerformed
 
+    // Interview button opens SOB interview form
     private void btnInterviewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnInterviewActionPerformed
         SOBInterview interview = new SOBInterview();
         interview.setVisible(true);
     }//GEN-LAST:event_btnInterviewActionPerformed
 
+    // Refreshes SOB table data from database
+    // Use after completing interview to retrieve new table data
     private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
         try (Connection conn = DBConnection.getConnection()) {
             tblSOB.setModel(SOBDBUtil.getSOBByPatient(conn, DBUtils.Session.currentPatientID));
@@ -586,6 +606,7 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         
     }
     
+    // Flags for editing mode and updating
     private boolean editing = false;
     private boolean updating = false;
     
@@ -609,6 +630,7 @@ public class ShortnessOfBreath extends javax.swing.JFrame {
         this.updating = updating;
     }
 
+    // Hides certain internal database columns from user view
     private void hideColumns() {
         tblSOB.getColumnModel().getColumn(0).setMinWidth(0);
         tblSOB.getColumnModel().getColumn(0).setMaxWidth(0);

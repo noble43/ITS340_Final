@@ -3,11 +3,18 @@ import java.sql.*;
 import javax.swing.table.DefaultTableModel;
 
 /**
- *
+ * SOBDBUtil
+ * Handles database operations related to the 
+ *  Shortness Of Breath (SOB) table including:
+ *   Retrieving, Inserting, Updating, and Deleting SOB records
+ * ITS 340
  * @author jamesnoble
  */
 public class SOBDBUtil {
 
+    // getSOBByPatient
+    // Retrieves all non-deleted SOB records for a specific patient
+    // RETURNS a DefaultTableModel for the JTable to display
     public static DefaultTableModel getSOBByPatient(Connection conn, int patientID) throws SQLException {
 
         String query = "SELECT SOBID, SOBDate, SOBTime, ShortnessOfBreath, SeverityLevel, MoreShortThanYesterday "
@@ -47,6 +54,11 @@ public class SOBDBUtil {
         return model;
     }
     
+    // manageSOB
+    // Executes INSERT, UPDATE, or DELETE operations
+    //  using the ManageSOB stored procedure
+    // INSERT returns new SOBID
+    // UPDATE/DELETE returns -1
     public static int manageSOB(Connection conn,
             String action,
             Integer sobID,

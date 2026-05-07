@@ -6,22 +6,29 @@ import DBUtils.DBConnection;
 import DBUtils.Session;
 
 /**
- *
+ * SOBInterview 
+ * Conducts a Shortness Of Breath (SOB) interview
+ *  using a binary tree structure.
+ * Records interview responses into the
+ *  database and updates SOB patient data.
+ * ITS 340
  * @author jamesnoble
  */
 public class SOBInterview extends JFrame {
 
-    // ================= GUI =================
+    // GUI
     private JLabel lblQuestion;
     private JButton btnYes, btnNo;
     private JButton btnOK;
 
-    // ================= DB =================
+    // DB
     private Connection conn;
     private int sobId;
     private final int patientId = Session.currentPatientID;
 
-    // ================= TREE =================
+    // INNER NODE CLASS
+    // Represents each interview question node
+    //  within the binary tree structure
     private class Node {
 
         String question;
@@ -33,13 +40,19 @@ public class SOBInterview extends JFrame {
 
         boolean isEnd;
 
+        // Node constructor
         Node(String q) {
             question = q;
         }
     }
 
+    // Root node of interview tree 
+    //  and current active node
     private Node root, current;
 
+    // CONSTRUCTOR
+    // Initializes database, interview tree,
+    //  GUI components, and starts interview
     public SOBInterview() {
         initDB();
         buildTree();
@@ -47,7 +60,7 @@ public class SOBInterview extends JFrame {
         startInterview();
     }
 
-    // ================= DATABASE =================
+    // DATABASE initialization
     private void initDB() {
         try {
             conn = DBConnection.getConnection();
@@ -56,6 +69,9 @@ public class SOBInterview extends JFrame {
         }
     }
 
+    // createSOBRecord
+    // Creates initial SOB database record
+    // RETURNS a new generated SOBID
     private int createSOBRecord() {
         try {
             String sql = "INSERT INTO shortnessofbreath (PatientID, SOBDate, SOBTime, ShortnessOfBreath, SeverityLevel, MoreShortThanYesterday) "
@@ -76,6 +92,9 @@ public class SOBInterview extends JFrame {
         return -1;
     }
 
+    // updateRecord
+    // Updates SOB database record 
+    //  using interview responses
     private void updateRecord(Integer sobValue, String severity, Boolean moreThanYesterday) {
 
         try {
@@ -89,22 +108,21 @@ public class SOBInterview extends JFrame {
 
             PreparedStatement ps = conn.prepareStatement(sql);
 
-            // ===== SOB VALUE (TINYINT / INT) =====
+            // SOB VALUE
             if (sobValue == null) {
                 ps.setNull(1, Types.INTEGER);
             } else {
                 ps.setInt(1, sobValue);
             }
 
-            // ===== SEVERITY =====
-            // SEVERITY (VARCHAR)
+            // SEVERITY
             if (severity == null) {
                 ps.setNull(2, Types.VARCHAR);
             } else {
                 ps.setString(2, severity);
             }
 
-            // ===== BOOLEAN → TINYINT (0/1) =====
+            // BOOLEAN MSTY
             if (moreThanYesterday == null) {
                 ps.setNull(3, Types.TINYINT);
             } else {
@@ -120,14 +138,17 @@ public class SOBInterview extends JFrame {
         }
     }
 
-    // ================= TREE BUILD =================
+    // TREE BUILD METHOD
+    // Creates interview binary tree structure
     private void buildTree() {
 
+        // QUESTION NODES
         Node q1 = new Node("Did you have shortness of breath today?");
         Node q2 = new Node("Is your SOB mild (1–3)?");
         Node q3 = new Node("Is your SOB severe (4–5)?");
         Node q4 = new Node("Is it worse than yesterday?");
 
+        // ENDING NODES
         Node noSOB = new Node("No SOB recorded");
         noSOB.sobValue = 0;
         noSOB.severityLevel = "None";
@@ -146,7 +167,7 @@ public class SOBInterview extends JFrame {
         Node end = new Node("Interview Complete");
         end.isEnd = true;
 
-        // ===== TREE LINKS =====
+        // TREE STRUCTURE LINKS
         q1.yes = q2;
         q1.no = noSOB;
 
@@ -162,17 +183,20 @@ public class SOBInterview extends JFrame {
         root = q1;
     }
 
-    // ================= GUI =================
+    // GUI initialization
     private void initGUI() {
 
+        // Window
         setTitle("SOB Interview");
         setSize(500, 250);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout());
 
+        // Question label
         lblQuestion = new JLabel("", SwingConstants.CENTER);
         lblQuestion.setFont(new Font("Arial", Font.BOLD, 16));
 
+        // Answer buttons
         btnYes = new JButton("YES");
         btnNo = new JButton("NO");
 
@@ -183,6 +207,7 @@ public class SOBInterview extends JFrame {
         add(lblQuestion, BorderLayout.CENTER);
         add(panel, BorderLayout.SOUTH);
 
+        // BUTTON EVENTS
         btnYes.addActionListener(e -> handleAnswer(true));
         btnNo.addActionListener(e -> handleAnswer(false));
         
@@ -194,7 +219,8 @@ public class SOBInterview extends JFrame {
         btnOK.addActionListener(e -> finishInterview());
     }
 
-    // ================= INTERVIEW FLOW =================
+    // startInterview
+    // Starts interview and loads root node
     private void startInterview() {
 
         sobId = createSOBRecord();
@@ -206,32 +232,36 @@ public class SOBInterview extends JFrame {
         showNode();
     }
 
+    // handleAnswer
+    // Processes YES/NO user inputs
     private void handleAnswer(boolean answer) {
 
         if (current == null) {
             return;
         }
 
-        // STEP 1: CAPTURE ANSWER INTO NODE IF NEEDED
+        // Capture response data if answers MSTY 
         if (current.question.contains("worse than yesterday")) {
             current.moreThanYesterday = answer;
             current.sobValue = 1;
             current.severityLevel = "Severe";
         }
 
-        // STEP 2: SAVE CURRENT NODE
+        // Save current node
         updateRecord(
                 current.sobValue,
                 current.severityLevel,
                 current.moreThanYesterday
         );
 
-        // STEP 3: MOVE TREE
+        // Move tree
         current = answer ? current.yes : current.no;
 
         showNode();
     }
     
+    // showNode
+    // Displays current interview question
     private void showNode() {
 
         if (current == null) {
@@ -247,6 +277,8 @@ public class SOBInterview extends JFrame {
         btnOK.setEnabled(isEnd);
     }
     
+    // finishInterview
+    // Saves final data and closes form
     private void finishInterview() {
         if (current != null) {
             updateRecord(current.sobValue, current.severityLevel, current.moreThanYesterday);
@@ -254,7 +286,7 @@ public class SOBInterview extends JFrame {
         dispose();
     }
 
-    // ================= MAIN =================
+    // Main method launches application
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             new SOBInterview().setVisible(true);

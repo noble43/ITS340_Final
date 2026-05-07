@@ -8,7 +8,11 @@ import java.sql.*;
 import java.awt.*;
 
 /**
- *
+ * PatientSelection
+ * Allows the user to search, select, add, edit, 
+ *  delete patient basic records
+ * Includes navigation to other forms
+ * ITS 340
  * @author jamesnoble
  */
 public class PatientSelection extends javax.swing.JFrame {
@@ -256,7 +260,7 @@ public class PatientSelection extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    
+    // Form opens, populates table from database, and sets view mode
     private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
         setEditMode(false);
         try (Connection conn = DBConnection.getConnection()) {
@@ -267,6 +271,7 @@ public class PatientSelection extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_formWindowOpened
 
+    // Search button populates table from database based on last name searched
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
         try (Connection conn = DBConnection.getConnection()) {
             tblPatients.setModel(
@@ -278,6 +283,7 @@ public class PatientSelection extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnSearchActionPerformed
 
+    // Clears the search field and refreshes the table
     private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
         txtLastName.setText("");
         try (Connection conn = DBConnection.getConnection()) {
@@ -288,6 +294,7 @@ public class PatientSelection extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnClearActionPerformed
 
+    // Selecting a patient in the table loads its data into the edit fields
     private void tblPatientsMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblPatientsMouseClicked
         if (!editing){
             int row = tblPatients.getSelectedRow();
@@ -304,11 +311,11 @@ public class PatientSelection extends javax.swing.JFrame {
             String firstName = tblPatients.getValueAt(row, 2).toString();
             String dob = tblPatients.getValueAt(row, 3).toString();
 
-            // STORE GLOBALLY
+            // Store global PID
             Session.currentPatientID = patientID;
             Session.currentPatientName = firstName + " " + lastName;
         
-            // Display PID
+            // Display PID on form
             lblPID.setText("Current Patient ID: " + patientID);
         
             // Populate Edit Fields
@@ -318,11 +325,14 @@ public class PatientSelection extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_tblPatientsMouseClicked
 
+    // Edit button initializes edit mode and the flags for updating data
     private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
         setEditMode(true);
         setUpdateMode(true);
     }//GEN-LAST:event_btnEditActionPerformed
 
+    // Delete button asks user for confirmation before setting the deleted 
+    //  boolean to true and refreshes the table
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
         try {
             int PID = Session.currentPatientID;
@@ -332,6 +342,7 @@ public class PatientSelection extends javax.swing.JFrame {
                 return;
             }
 
+            // Confirmation panel
             int confirm = JOptionPane.showConfirmDialog(
                     null,
                     "Are you sure you want to delete this patient?",
@@ -364,6 +375,7 @@ public class PatientSelection extends javax.swing.JFrame {
         }
     }//GEN-LAST:event_btnDeleteActionPerformed
 
+    // New button initializes edit mode and flags for inserting data
     private void btnNewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNewActionPerformed
         txtEditLastName.setText("");
         txtEditFirstName.setText("");
@@ -373,6 +385,7 @@ public class PatientSelection extends javax.swing.JFrame {
         setInsertMode(true);
     }//GEN-LAST:event_btnNewActionPerformed
 
+    // Cancels edit mode, sets flags back to false, and clears fields
     private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
         setUpdateMode(false);
         setInsertMode(false);
@@ -382,9 +395,15 @@ public class PatientSelection extends javax.swing.JFrame {
         txtEditFirstName.setText("");
         txtEditDOB.setText("");
         
+        lblEditLastName.setText("Patient Last Name:");
+        lblEditFirstName.setText("Patient First Name:");
+        lblEditDOB.setText("Patient DOB:");
+        
         setEditMode(false);
     }//GEN-LAST:event_btnCancelActionPerformed
 
+    // Save button checks for data validation, and then checks for either the
+    //  inserting or updating flag before continuing with the correct stored procedure
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
         if (!PatientValidation.validatePatientForm(txtEditLastName, txtEditFirstName, txtEditDOB)) {
             return; // STOP if invalid
@@ -411,6 +430,10 @@ public class PatientSelection extends javax.swing.JFrame {
 
                 tblPatients.setModel(PatientDBUtil.getAllPatients(conn));
                 hideIDColumn();
+                
+                lblEditLastName.setText("Patient Last Name:");
+                lblEditFirstName.setText("Patient First Name:");
+                lblEditDOB.setText("Patient DOB:");
 
             } catch (HeadlessException ex) {
                 JOptionPane.showMessageDialog(null, "Error updating patient.");
@@ -433,10 +456,13 @@ public class PatientSelection extends javax.swing.JFrame {
                 tblPatients.setModel(PatientDBUtil.getAllPatients(conn));
                 hideIDColumn();
 
-                // Clear text fields
                 txtEditLastName.setText("");
                 txtEditFirstName.setText("");
                 txtEditDOB.setText("");
+                
+                lblEditLastName.setText("Patient Last Name:");
+                lblEditFirstName.setText("Patient First Name:");
+                lblEditDOB.setText("Patient DOB:");
 
             } catch (HeadlessException ex) {
                 JOptionPane.showMessageDialog(null, "Error adding patient.");
@@ -450,6 +476,7 @@ public class PatientSelection extends javax.swing.JFrame {
         setEditMode(false);
     }//GEN-LAST:event_btnSaveActionPerformed
 
+    // Activity button to navigate to Activity Tolerance form using globally stored PID
     private void btnActivityActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnActivityActionPerformed
         if (Session.currentPatientID == -1) {
             JOptionPane.showMessageDialog(this, "Please select a patient first.");
@@ -464,6 +491,7 @@ public class PatientSelection extends javax.swing.JFrame {
         this.dispose();
     }//GEN-LAST:event_btnActivityActionPerformed
 
+    // SOB button to navigate to SOB form using globally stored PID
     private void btnSOBActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSOBActionPerformed
         if (Session.currentPatientID == -1) {
             JOptionPane.showMessageDialog(this, "Please select a patient first.");
@@ -512,6 +540,7 @@ public class PatientSelection extends javax.swing.JFrame {
         
     }
     
+    // Flags for editing mode, updating, and inserting
     private boolean editing = false;
     private boolean updating = false;
     private boolean inserting = false;
@@ -532,12 +561,19 @@ public class PatientSelection extends javax.swing.JFrame {
     
     private void setUpdateMode(boolean updating) {
         this.updating = updating;
+        lblEditLastName.setText("*Patient Last Name:");
+        lblEditFirstName.setText("*Patient First Name:");
+        lblEditDOB.setText("*Patient DOB:");
     }
     
     private void setInsertMode(boolean inserting) {
         this.inserting = inserting;
+        lblEditLastName.setText("*Patient Last Name:");
+        lblEditFirstName.setText("*Patient First Name:");
+        lblEditDOB.setText("*Patient DOB:");
     }
     
+    // Hides PID column from user view
     private void hideIDColumn(){
         tblPatients.getColumnModel().getColumn(0).setMinWidth(0);
         tblPatients.getColumnModel().getColumn(0).setMaxWidth(0);

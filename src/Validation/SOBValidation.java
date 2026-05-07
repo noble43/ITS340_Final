@@ -3,14 +3,20 @@ import javax.swing.*;
 import java.sql.Date;
 
 /**
- *
+ * SOBValidation
+ * Validates Shortness of Breath form input fields
+ * ITS 340
  * @author jamesnoble
  */
 public class SOBValidation {
 
+    // validateSOBForm
+    // Ensures the required SOB edit fields are valid
+    // Returns true if validation successful
+    // Returns false if validation failed
     public static boolean validateSOBForm(JTextField severityField, JTextField dateField) {
 
-        // Severity field validation
+        // Severity field
         if (severityField.getText() == null || severityField.getText().trim().isEmpty()) {
             JOptionPane.showMessageDialog(null, "Severity Level is required.");
             severityField.requestFocus();
@@ -21,6 +27,7 @@ public class SOBValidation {
 
         // Restricts allowed severity values
         if (!(severity.equalsIgnoreCase("Mild")
+                || severity.equalsIgnoreCase("Unsure")
                 || severity.equalsIgnoreCase("Severe"))) {
 
             JOptionPane.showMessageDialog(null,
@@ -44,6 +51,7 @@ public class SOBValidation {
             return false;
         }
 
+        // All validation checks passed
         return true;
     }
 }

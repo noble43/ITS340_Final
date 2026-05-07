@@ -3,9 +3,17 @@ import javax.swing.*;
 import java.sql.Date;
 
 /**
- *
+ * ActivityValidation 
+ * Performs validation checks for all activity 
+ *  form fields before database operations
+ * ITS 340
  * @author jamesnoble
  */
+
+// validateActivityForm
+// Ensures the required Activity edit fields are valid
+// Returns true if validation successful
+// Returns false if validation failed
 public class ActivityValidation {
 
     public static boolean validateActivityForm(JTextField qtyField, JTextField dateField) {
@@ -38,6 +46,7 @@ public class ActivityValidation {
             return false;
         }
 
+        // All validation checks passed
         return true;
     }
 }
