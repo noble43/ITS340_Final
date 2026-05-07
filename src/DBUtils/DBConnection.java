@@ -13,7 +13,7 @@ public class DBConnection {
 
     private static final String URL = "jdbc:mysql://localhost:3306/Cardiac_Records?useSSL=false&serverTimezone=UTC";
     private static final String USER = "root";
-    private static final String PASSWORD = "toor";
+    private static final String PASSWORD = "wosfoS-fupfij"; // Change to your db password
 
     public static Connection getConnection() throws Exception {
 

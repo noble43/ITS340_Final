@@ -26,12 +26,13 @@ public class SOBValidation {
         String severity = severityField.getText().trim();
 
         // Restricts allowed severity values
-        if (!(severity.equalsIgnoreCase("Mild")
+        if (!(severity.equalsIgnoreCase("None")
+                || severity.equalsIgnoreCase("Mild")
                 || severity.equalsIgnoreCase("Unsure")
                 || severity.equalsIgnoreCase("Severe"))) {
 
             JOptionPane.showMessageDialog(null,
-                    "Severity must be Mild or Severe.");
+                    "Severity must be None, Mild, Severe, or Unsure.");
             severityField.requestFocus();
             return false;
         }
